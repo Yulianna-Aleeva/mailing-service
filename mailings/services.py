@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.utils import timezone
 from .models import Mailing, MailingAttempt
@@ -52,3 +53,16 @@ def send_mailing(mailing: Mailing) -> tuple[bool, str]:
 
     MailingAttempt.objects.bulk_create(attempts)
     return True, f'Рассылка выполнена. Успешно: {success_count}, ошибок: {error_count}.'
+
+
+def get_cached_mailings():
+    key = 'all_mailings_list'
+    mailings = cache.get(key)
+    if mailings is None:
+        mailings = list(
+            Mailing.objects.select_related('message', 'owner')
+            .prefetch_related('recipients')
+            .order_by('-start_time')
+        )
+        cache.set(key, mailings, 60 * 5)
+    return mailings

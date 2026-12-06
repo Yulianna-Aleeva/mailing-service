@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from django.contrib.messages import constants as message_constants
 
 load_dotenv()
 
@@ -112,3 +113,6 @@ if CACHE_ENABLED:
             },
         }
     }
+
+# === УВЕДОМЛЕНИЯ (BOOTSTRAP) ===
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
