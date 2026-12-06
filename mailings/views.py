@@ -4,11 +4,14 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page, cache_control
+from django.views.decorators.vary import vary_on_cookie
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView, View
 
 from .forms import ClientForm, MailingForm, MessageForm
 from .models import Client, Mailing, MailingAttempt, Message
-from .services import send_mailing
+from .services import send_mailing, get_cached_mailings
 
 
 class OwnerQuerysetMixin(LoginRequiredMixin):
@@ -30,6 +33,9 @@ class OwnerOnlyMixin(LoginRequiredMixin):
 
 # === ГЛАВНАЯ И СТАТИСТИКА ===
 
+@method_decorator(vary_on_cookie, name='dispatch')
+@method_decorator(cache_page(60 * 5), name='dispatch')
+@method_decorator(cache_control(private=True, max_age=300), name='dispatch')
 class HomeView(TemplateView):
     template_name = 'mailings/home.html'
 
@@ -152,11 +158,14 @@ class MailingListView(OwnerQuerysetMixin, ListView):
     context_object_name = 'mailings'
 
     def get_queryset(self):
-        qs = super().get_queryset().select_related('message', 'owner').prefetch_related('recipients').order_by(
-            '-start_time')
-        for mailing in qs:
+        all_mailings = get_cached_mailings()
+        for mailing in all_mailings:
             mailing.update_status()
-        return qs
+        user = self.request.user
+        if user.is_superuser or user.has_perm('mailings.can_view_all_mailings'):
+            return all_mailings
+        return [m for m in all_mailings if m.owner_id == user.id]
+
 
 
 class MailingDetailView(OwnerQuerysetMixin, DetailView):

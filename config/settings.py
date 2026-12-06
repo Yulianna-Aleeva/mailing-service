@@ -112,3 +112,6 @@ if CACHE_ENABLED:
             },
         }
     }
+
+# === УВЕДОМЛЕНИЯ (BOOTSTRAP) ===
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
