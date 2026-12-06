@@ -1,0 +1,79 @@
+{% extends 'mailings/base.html' %}
+{% load static %}
+
+{% block title %}Главная — Депеша{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-white rounded-4 shadow-sm border">
+    <div class="row align-items-center g-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold mb-2">Депеша — Сервис управления рассылками</h1>
+            <p class="text-muted mb-3">
+                Формируйте списки получателей, готовьте шаблоны писем,
+                а Почтальоны Депешка и Гульпеша доставят всё в срок.
+            </p>
+            {% if user.is_authenticated %}
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'mailings:mailing_create' %}" class="btn btn-dark fw-semibold">+ Новая рассылка</a>
+                <a href="{% url 'mailings:client_create' %}" class="btn btn-outline-dark">+ Добавить получателя</a>
+            </div>
+            {% else %}
+            <a href="{% url 'users:register' %}" class="btn btn-warning fw-semibold">Начать работу →</a>
+            {% endif %}
+        </div>
+        <div class="col-md-4 text-center">
+            <img src="{% static 'images/mascot.png' %}"
+                 alt="Почтальоны Депешка и Гульпеша"
+                 class="img-fluid rounded-4"
+                 style="max-height: 210px;">
+            <div class="small text-muted mt-1">Почтальоны Депешка и Гульпеша на связи</div>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-3">Общая статистика сервиса</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Всего рассылок</div>
+            <div class="display-5 fw-bold text-dark">{{ total_mailings }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Активных рассылок</div>
+            <div class="display-5 fw-bold text-success">{{ active_mailings }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Уникальных получателей</div>
+            <div class="display-5 fw-bold text-primary">{{ unique_clients }}</div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated and user_mailings_count is not None %}
+<h4 class="fw-bold mb-3">Моя статистика</h4>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Моих рассылок</div>
+            <div class="fs-2 fw-bold">{{ user_mailings_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Успешных отправок</div>
+            <div class="fs-2 fw-bold text-success">{{ user_success_attempts }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100">
+            <div class="text-muted small mb-1">Неуспешных отправок</div>
+            <div class="fs-2 fw-bold text-danger">{{ user_failed_attempts }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

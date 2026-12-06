@@ -1,0 +1,15 @@
+{% extends 'mailings/base.html' %}
+{% block title %}Вход — Депеша{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mx-auto" style="max-width: 450px;">
+    <h3 class="fw-bold mb-3">Вход в сервис рассылок «Депеша»</h3>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-dark w-100 mt-2">Войти</button>
+    </form>
+    <div class="text-center mt-3 small">
+        <a href="{% url 'users:password_reset' %}">Забыли пароль?</a>
+    </div>
+</div>
+{% endblock %}

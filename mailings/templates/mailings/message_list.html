@@ -1,0 +1,29 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Сообщения — Депеша{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Шаблоны сообщений</h2>
+    <a href="{% url 'mailings:message_create' %}" class="btn btn-dark fw-semibold">+ Новое сообщение</a>
+</div>
+
+<div class="row g-3">
+    {% for msg in messages_list %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+            <h5 class="fw-bold mb-2">{{ msg.subject }}</h5>
+            <p class="text-muted flex-grow-1 mb-3">{{ msg.body|truncatechars:160 }}</p>
+            {% if msg.owner == user or user.is_superuser %}
+            <div class="d-flex gap-2 pt-2 border-top">
+                <a href="{% url 'mailings:message_update' msg.pk %}" class="btn btn-outline-dark btn-sm">Изменить</a>
+                <a href="{% url 'mailings:message_delete' msg.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-light text-center py-4">Сообщений пока нет.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Статистика попыток — My messenger{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Статистика попыток рассылок</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="text-muted small">Успешных попыток</div>
+            <div class="fs-2 fw-bold text-success">{{ success_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 text-center">
+            <div class="text-muted small">Неуспешных попыток</div>
+            <div class="fs-2 fw-bold text-danger">{{ failed_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Рассылка</th>
+                <th>Дата и время</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td><a href="{% url 'mailings:mailing_detail' attempt.mailing.pk %}">
+                  #{{ attempt.mailing.pk }} — {{ attempt.mailing.message.subject }}</a></td>
+                <td class="small">{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                <td>
+                    {% if attempt.status == 'Успешно' %}
+                    <span class="badge bg-success">{{ attempt.status }}</span>
+                    {% else %}
+                    <span class="badge bg-danger">{{ attempt.status }}</span>
+                    {% endif %}
+                </td>
+                <td class="small text-muted">{{ attempt.server_response }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Попыток отправки пока нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

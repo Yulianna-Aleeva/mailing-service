@@ -1,0 +1,18 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}{% if object %}Редактирование получателя{% else %}
+Новый получатель{% endif %} — Депеша{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mx-auto" style="max-width: 600px;">
+    <h3 class="fw-bold mb-3">{% if object %}Редактирование получателя{% else %}Новый получатель{% endif %}</h3>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-dark">Сохранить</button>
+            <a href="{% url 'mailings:client_list' %}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
