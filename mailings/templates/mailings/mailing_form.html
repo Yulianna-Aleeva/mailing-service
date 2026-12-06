@@ -45,25 +45,26 @@
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const toggleBtn = document.getElementById("toggle-all-btn");
-        const searchInput = document.getElementById("recipient-search");
-        const items = document.querySelectorAll("#recipients-list li");
-        const checkboxes = document.querySelectorAll("#recipients-list input[type='checkbox']");
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleBtn = document.getElementById("toggle-all-btn");
+    const searchInput = document.getElementById("recipient-search");
+    const box = document.getElementById("recipients-list");
+    const checkboxes = Array.from(box.querySelectorAll("input[type='checkbox']"));
+    const rows = checkboxes.map(cb => cb.closest("li") || cb.closest("div") || cb.parentElement);
 
-        toggleBtn?.addEventListener("click", () => {
-            const visibleBoxes = Array.from(checkboxes).filter(cb => cb.closest("li").style.display !== "none");
-            const allChecked = visibleBoxes.every(cb => cb.checked);
-            visibleBoxes.forEach(cb => cb.checked = !allChecked);
-            toggleBtn.textContent = allChecked ? "Выбрать всех" : "Снять выделение";
-        });
+    toggleBtn?.addEventListener("click", () => {
+        const visibleBoxes = checkboxes.filter((_, i) => rows[i].style.display !== "none");
+        const allChecked = visibleBoxes.length > 0 && visibleBoxes.every(cb => cb.checked);
+        visibleBoxes.forEach(cb => cb.checked = !allChecked);
+        toggleBtn.textContent = allChecked ? "Выбрать всех" : "Снять выделение";
+    });
 
-        searchInput?.addEventListener("input", () => {
-            const q = searchInput.value.toLowerCase();
-            items.forEach(li => {
-                li.style.display = li.textContent.toLowerCase().includes(q) ? "" : "none";
-            });
+    searchInput?.addEventListener("input", () => {
+        const q = searchInput.value.toLowerCase();
+        rows.forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
         });
     });
+});
 </script>
 {% endblock %}
