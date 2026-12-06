@@ -3,17 +3,17 @@
 {% block title %}Сообщения — Депеша{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0">Шаблоны сообщений</h2>
-    <a href="{% url 'mailings:message_create' %}" class="btn btn-dark fw-semibold">+ Новое сообщение</a>
+<div class="d-flex justify-content-between mb-3">
+    <h2 class="mb-0">Шаблоны сообщений</h2>
+    <a href="{% url 'mailings:message_create' %}" class="btn">+ Новое сообщение</a>
 </div>
 
-<div class="row g-3">
+<div class="row" style="align-items: stretch;">
     {% for msg in messages_list %}
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
-            <h5 class="fw-bold mb-2">{{ msg.subject }}</h5>
-            <p class="text-muted flex-grow-1 mb-3">{{ msg.body|truncatechars:160 }}</p>
+    <div class="col-md-6" style="display: flex;">
+        <div class="card d-flex flex-column w-100 mb-0">
+            <h5 class="msg-title mb-2" title="{{ msg.subject }}">{{ msg.subject }}</h5>
+            <p class="msg-body text-muted flex-grow-1 mb-3">{{ msg.body }}</p>
             {% if msg.owner == user or user.is_superuser %}
             <div class="d-flex gap-2 pt-2 border-top">
                 <a href="{% url 'mailings:message_update' msg.pk %}" class="btn btn-outline-dark btn-sm">Изменить</a>
@@ -23,7 +23,7 @@
         </div>
     </div>
     {% empty %}
-    <div class="col-12"><div class="alert alert-light text-center py-4">Сообщений пока нет.</div></div>
+    <div class="col-12"><div class="card text-center text-muted">Сообщений пока нет.</div></div>
     {% endfor %}
 </div>
 {% endblock %}

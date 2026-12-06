@@ -4,30 +4,21 @@
 {% block title %}Главная — Депеша{% endblock %}
 
 {% block content %}
-<div class="p-4 p-md-5 mb-4 bg-white rounded-4 shadow-sm border">
-    <div class="row align-items-center g-4">
-        <div class="col-md-8">
-            <h1 class="fw-bold mb-2">Депеша — Сервис управления рассылками</h1>
-            <p class="text-muted mb-3">
-                Формируйте списки получателей, готовьте шаблоны писем,
-                а Почтальоны Депешка и Гульпеша доставят всё в срок.
-            </p>
-            {% if user.is_authenticated %}
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'mailings:mailing_create' %}" class="btn btn-dark fw-semibold">+ Новая рассылка</a>
-                <a href="{% url 'mailings:client_create' %}" class="btn btn-outline-dark">+ Добавить получателя</a>
-            </div>
-            {% else %}
-            <a href="{% url 'users:register' %}" class="btn btn-warning fw-semibold">Начать работу →</a>
-            {% endif %}
+<div class="hero-banner mb-4" style="background-image: url('{% static 'images/hero_bg.png' %}');">
+    <img src="{% static 'images/hero_bg.png' %}" alt="Гульпеша и Депешик" class="hero-mobile-img">
+    <div class="hero-content">
+        <h1 class="mb-2">Депеша — Сервис управления рассылками</h1>
+        <p class="mb-3" style="color: #2b3545;">
+            Формируйте списки получателей и готовьте шаблоны писем, а наши Почтальоны Гульпеша и Депешик доставят всё ровно в срок!
+        </p>
+        {% if user.is_authenticated %}
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'mailings:mailing_create' %}" class="btn">+ Новая рассылка</a>
+            <a href="{% url 'mailings:client_create' %}" class="btn btn-outline-dark">+ Добавить получателя</a>
         </div>
-        <div class="col-md-4 text-center">
-            <img src="{% static 'images/mascot.png' %}"
-                 alt="Почтальоны Депешка и Гульпеша"
-                 class="img-fluid rounded-4"
-                 style="max-height: 210px;">
-            <div class="small text-muted mt-1">Почтальоны Депешка и Гульпеша на связи</div>
-        </div>
+        {% else %}
+        <a href="{% url 'users:register' %}" class="btn btn-warning">Начать работу →</a>
+        {% endif %}
     </div>
 </div>
 
