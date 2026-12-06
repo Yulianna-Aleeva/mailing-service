@@ -163,9 +163,39 @@ class MailingListView(OwnerQuerysetMixin, ListView):
             mailing.update_status()
         user = self.request.user
         if user.is_superuser or user.has_perm('mailings.can_view_all_mailings'):
-            return all_mailings
-        return [m for m in all_mailings if m.owner_id == user.id]
+            qs = list(all_mailings)
+        else:
+            qs = [m for m in all_mailings if m.owner_id == user.id]
 
+        # Поиск по теме сообщения
+        q = self.request.GET.get('q', '').strip().lower()
+        if q:
+            qs = [m for m in qs if q in m.message.subject.lower()]
+
+        # Фильтр по статусу
+        status = self.request.GET.get('status', '')
+        if status == 'disabled':
+            qs = [m for m in qs if not m.is_active]
+        elif status:
+            qs = [m for m in qs if m.is_active and m.status == status]
+
+        # Сортировка
+        sort = self.request.GET.get('sort', '-start_time')
+        if sort == 'start_time':
+            qs.sort(key=lambda m: m.start_time)
+        elif sort == 'status':
+            qs.sort(key=lambda m: m.status)
+        else:
+            qs.sort(key=lambda m: m.start_time, reverse=True)
+
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['search_query'] = self.request.GET.get('q', '')
+        context['selected_status'] = self.request.GET.get('status', '')
+        context['selected_sort'] = self.request.GET.get('sort', '-start_time')
+        return context
 
 
 class MailingDetailView(OwnerQuerysetMixin, DetailView):

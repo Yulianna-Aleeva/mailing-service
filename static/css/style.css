@@ -213,3 +213,48 @@ input, select, textarea, button {
 .recipients-box ul { list-style: none; }
 .recipients-box li { margin-bottom: 6px; }
 .recipients-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+/* Улучшенный логотип и шрифт названия сервиса */
+.navbar-brand img {
+    width: 48px;
+    height: 48px;
+    padding: 2px;
+    background: #f8f5ee;
+    box-shadow: 0 0 10px rgba(200, 162, 84, 0.5);
+}
+.brand-title {
+    font-family: "Georgia", "Palatino Linotype", serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+}
+
+/* Аватарка перед логином и ровные бейджи */
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 5px;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    color: #f8f5ee;
+    text-decoration: none;
+    font-size: 14px;
+}
+.user-chip:hover { background: rgba(200, 162, 84, 0.15); }
+.user-avatar, .user-avatar-placeholder {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.user-avatar-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: 700;
+}
+.badge { white-space: nowrap; }

@@ -14,7 +14,7 @@
     <div class="container">
         <a class="navbar-brand" href="{% url 'mailings:home' %}">
             <img src="{% static 'images/logo.png' %}" alt="Депеша">
-            <span>Депеша</span>
+            <span class="brand-title">Депеша</span>
         </a>
 
         <div class="navbar-collapse">
@@ -51,16 +51,24 @@
 
             <div class="d-flex gap-2">
                 {% if user.is_authenticated %}
-                <a href="{% url 'users:profile' %}" class="btn btn-outline-light btn-sm">{{ user.email }}</a>
+                <a href="{% url 'users:profile' %}" class="user-chip" title="Профиль">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Аватар" class="user-avatar">
+                    {% else %}
+                    <span class="user-avatar-placeholder">{{ user.email|first|upper }}</span>
+                    {% endif %}
+                    <span>{{ user.email }}</span>
+                </a>
                 <form method="post" action="{% url 'users:logout' %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-danger btn-sm">Выйти</button>
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Выйти">🚪</button>
                 </form>
                 {% else %}
                 <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-sm">Войти</a>
                 <a href="{% url 'users:register' %}" class="btn btn-warning btn-sm">Регистрация</a>
                 {% endif %}
             </div>
+
         </div>
     </div>
 </nav>
