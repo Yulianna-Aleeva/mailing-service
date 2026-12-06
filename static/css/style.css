@@ -258,3 +258,23 @@ input, select, textarea, button {
     font-weight: 700;
 }
 .badge { white-space: nowrap; }
+
+/* Компактный круглый аватар в шапке вместо текста email */
+.user-avatar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    padding: 1px;
+    text-decoration: none;
+    transition: transform 0.2s;
+}
+.user-avatar-link:hover { transform: scale(1.06); }
+.user-avatar, .user-avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.nowrap { white-space: nowrap; }
