@@ -1,4 +1,4 @@
-{% extends 'mailings/base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Рассылки — Депеша{% endblock %}
 
@@ -20,7 +20,7 @@
                 <option value="Создана" {% if selected_status == 'Создана' %}selected{% endif %}>Создана</option>
                 <option value="Запущена" {% if selected_status == 'Запущена' %}selected{% endif %}>Запущена</option>
                 <option value="Завершена" {% if selected_status == 'Завершена' %}selected{% endif %}>Завершена</option>
-                <option value="Отключена" {% if selected_status == 'disabled' %}selected{% endif %}>Отключена</option>
+                <option value="disabled" {% if selected_status == 'disabled' %}selected{% endif %}>Отключена</option>
             </select>
         </div>
         <div style="flex: 1 1 180px;">
