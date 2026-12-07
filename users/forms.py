@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import (
     AuthenticationForm, PasswordResetForm, SetPasswordForm, UserChangeForm, UserCreationForm,
 )
+
 from .models import CustomUser
 
 
@@ -18,13 +19,26 @@ class StyleFormMixin:
 
 
 class UserRegisterForm(StyleFormMixin, UserCreationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].widget.attrs['autocomplete'] = 'username'
+        self.fields['first_name'].widget.attrs['autocomplete'] = 'off'
+        self.fields['last_name'].widget.attrs['autocomplete'] = 'off'
+        self.fields['phone'].widget.attrs['autocomplete'] = 'off'
+        self.fields['country'].widget.attrs['autocomplete'] = 'off'
+
     class Meta:
         model = CustomUser
         fields = ('email', 'first_name', 'last_name', 'phone', 'country', 'avatar')
 
 
 class UserLoginForm(StyleFormMixin, AuthenticationForm):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({
+            'type': 'email',
+            'autocomplete': 'username',
+        })
 
 
 class UserProfileForm(StyleFormMixin, UserChangeForm):

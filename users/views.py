@@ -35,7 +35,7 @@ class RegisterView(CreateView):
         host = self.request.get_host()
         url = f'http://{host}{reverse("users:email_confirm", args=[token])}'
         send_mail(
-            subject='Подтверждение регистрации в «My messenger»',
+            subject='Подтверждение регистрации в сервисе рассылок «Депеша»',
             message=f'Здравствуйте!\nДля подтверждения email перейдите по ссылке: {url}',
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Редактирование рассылки{% else %}Новая рассылка{% endif %} — Депеша{% endblock %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 650px;">
+    <h3 class="mb-3">{% if object %}Редактирование рассылки{% else %}Новая рассылка{% endif %}</h3>
+    <form method="post">
+        {% csrf_token %}
+
+        <p>
+            {{ form.start_time.label_tag }} {{ form.start_time }} {% if form.start_time.errors %}
+            <span class="text-danger small">{{ form.start_time.errors.0 }}</span> {% endif %}
+        </p>
+
+        <p>
+            {{ form.end_time.label_tag }} {{ form.end_time }} {% if form.end_time.errors %}
+            <span class="text-danger small">{{ form.end_time.errors.0 }}</span> {% endif %}
+        </p>
+
+        <p>
+            {{ form.message.label_tag }} {{ form.message }} {% if form.message.errors %}
+            <span class="text-danger small">{{ form.message.errors.0 }}</span> {% endif %}
+        </p>
+
+        <div class="d-flex justify-content-between mb-2">
+            <strong>Получатели:</strong>
+            <button type="button" id="toggle-all-btn" class="btn btn-outline-dark btn-sm">Выбрать всех</button>
+        </div>
+
+        <input type="text" id="recipient-search" placeholder="Быстрый поиск получателя по имени или email...">
+
+        <div class="recipients-box" id="recipients-list">
+            {{ form.recipients }}
+        </div>
+        {% if form.recipients.errors %}
+        <div class="text-danger small mb-2">{{ form.recipients.errors.0 }}</div>
+        {% endif %}
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="{% url 'mailings:mailing_list' %}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleBtn = document.getElementById("toggle-all-btn");
+    const searchInput = document.getElementById("recipient-search");
+    const box = document.getElementById("recipients-list");
+    const checkboxes = Array.from(box.querySelectorAll("input[type='checkbox']"));
+    const rows = checkboxes.map(cb => cb.closest("li") || cb.closest("div") || cb.parentElement);
+
+    toggleBtn?.addEventListener("click", () => {
+        const visibleBoxes = checkboxes.filter((_, i) => rows[i].style.display !== "none");
+        const allChecked = visibleBoxes.length > 0 && visibleBoxes.every(cb => cb.checked);
+        visibleBoxes.forEach(cb => cb.checked = !allChecked);
+        toggleBtn.textContent = allChecked ? "Выбрать всех" : "Снять выделение";
+    });
+
+    searchInput?.addEventListener("input", () => {
+        const q = searchInput.value.toLowerCase();
+        rows.forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+});
+</script>
+{% endblock %}

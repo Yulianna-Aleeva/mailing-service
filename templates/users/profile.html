@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — Депеша{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mx-auto" style="max-width: 550px;">
+    <h3 class="fw-bold mb-3">Мой профиль</h3>
+    {% if user.avatar %}
+    <div class="mb-3"><img src="{{ user.avatar.url }}" alt="Аватар" width="90" height="90"
+                           class="rounded-circle object-fit-cover"></div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-dark mt-2">Сохранить изменения</button>
+    </form>
+</div>
+{% endblock %}

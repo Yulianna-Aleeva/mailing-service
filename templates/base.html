@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Депеша — Сервис рассылок{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'mailings:home' %}">
+            <img src="{% static 'images/logo.png' %}" alt="Депеша">
+            <span class="brand-title">Депеша</span>
+        </a>
+
+        <div class="navbar-collapse">
+            <ul class="navbar-nav">
+                <li>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                       href="{% url 'mailings:home' %}">Главная</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li>
+                    <a class="nav-link {% if 'mailing' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'mailings:mailing_list' %}">Рассылки</a>
+                </li>
+                <li>
+                    <a class="nav-link {% if 'client' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'mailings:client_list' %}">Получатели</a>
+                </li>
+                <li>
+                    <a class="nav-link {% if 'attempt' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'mailings:attempt_list' %}">Статистика</a>
+                </li>
+                <li>
+                    <a class="nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'mailings:message_list' %}">Сообщения</a>
+                </li>
+                {% if perms.users.can_view_all_users or user.is_superuser %}
+                <li>
+                    <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'users:user_list' %}">Пользователи</a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+
+            <div class="d-flex gap-2">
+                {% if user.is_authenticated %}
+                <a href="{% url 'users:profile' %}" class="user-avatar-link" title="{{ user.email }}">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Профиль" class="user-avatar">
+                    {% else %}
+                    <span class="user-avatar-placeholder">{{ user.email|first|upper }}</span>
+                    {% endif %}
+                </a>
+                <form method="post" action="{% url 'users:logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Выйти">🚪</button>
+                </form>
+                {% else %}
+                <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-sm">Войти</a>
+                <a href="{% url 'users:register' %}" class="btn btn-warning btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    © 2026 Депеша — Сервис управления рассылками
+</footer>
+
+</body>
+</html>
