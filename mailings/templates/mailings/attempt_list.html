@@ -6,23 +6,23 @@
 <h2 class="mb-3">Статистика попыток рассылок</h2>
 
 <!-- Карточки и наглядная диаграмма -->
-<div class="row mb-3">
-    <div class="col-md-4">
-        <div class="card text-center">
+<div class="row mb-3" style="align-items: stretch;">
+    <div class="col-md-4" style="display: flex;">
+        <div class="card text-center w-100 h-100 d-flex flex-column" style="justify-content: center;">
             <div class="text-muted small">Успешных попыток</div>
             <div class="fs-2 text-success">{{ success_count }}</div>
             <div class="small text-muted">{{ success_percent }}% от выборки</div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center">
+    <div class="col-md-4" style="display: flex;">
+        <div class="card text-center w-100 h-100 d-flex flex-column" style="justify-content: center;">
             <div class="text-muted small">Неуспешных попыток</div>
             <div class="fs-2 text-danger">{{ failed_count }}</div>
             <div class="small text-muted">{{ failed_percent }}% от выборки</div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card">
+    <div class="col-md-4" style="display: flex;">
+        <div class="card w-100 h-100 d-flex flex-column" style="justify-content: center;">
             <div class="d-flex justify-content-between small mb-2">
                 <strong>Соотношение отправок</strong>
                 <span class="text-muted">Всего: {{ total_count }}</span>
