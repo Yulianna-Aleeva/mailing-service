@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика попыток — Депеша{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Статистика попыток рассылок</h2>
+
+<!-- Карточки и наглядная диаграмма -->
+<div class="row mb-3" style="align-items: stretch;">
+    <div class="col-md-4" style="display: flex;">
+        <div class="card text-center w-100 h-100 d-flex flex-column" style="justify-content: center;">
+            <div class="text-muted small">Успешных попыток</div>
+            <div class="fs-2 text-success">{{ success_count }}</div>
+            <div class="small text-muted">{{ success_percent }}% от выборки</div>
+        </div>
+    </div>
+    <div class="col-md-4" style="display: flex;">
+        <div class="card text-center w-100 h-100 d-flex flex-column" style="justify-content: center;">
+            <div class="text-muted small">Неуспешных попыток</div>
+            <div class="fs-2 text-danger">{{ failed_count }}</div>
+            <div class="small text-muted">{{ failed_percent }}% от выборки</div>
+        </div>
+    </div>
+    <div class="col-md-4" style="display: flex;">
+        <div class="card w-100 h-100 d-flex flex-column" style="justify-content: center;">
+            <div class="d-flex justify-content-between small mb-2">
+                <strong>Соотношение отправок</strong>
+                <span class="text-muted">Всего: {{ total_count }}</span>
+            </div>
+            {% if total_count %}
+            <div style="display: flex; height: 26px; border-radius: 999px; overflow: hidden; background: #e5dec9;">
+                {% if success_percent %}
+                <div style="width: {{ success_percent }}%; background: #1e6f50;"
+                     title="Успешно: {{ success_count }}"></div>
+                {% endif %}
+                {% if failed_percent %}
+                <div style="width: {{ failed_percent }}%; background: #b91c1c;"
+                     title="Не успешно: {{ failed_count }}"></div>
+                {% endif %}
+            </div>
+            <div class="d-flex justify-content-between small mt-2">
+                <span class="text-success">● Успешно ({{ success_percent }}%)</span>
+                <span class="text-danger">● Ошибки ({{ failed_percent }}%)</span>
+            </div>
+            {% else %}
+            <div class="text-muted small">Нет данных для диаграммы</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Панель фильтров и сортировки -->
+<form method="get" class="card mb-3" style="padding: 16px;">
+    <div class="row" style="gap: 12px;">
+        <div style="flex: 2 1 220px;">
+            <select name="mailing" class="mb-0">
+                <option value="">Все рассылки</option>
+                {% for m in user_mailings %}
+                <option value="{{ m.pk }}" {% if selected_mailing == m.pk|stringformat:"s" %}selected{% endif %}>
+                    #{{ m.pk }} — {{ m.message.subject }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="flex: 1 1 170px;">
+            <select name="status" class="mb-0">
+                <option value="">Все статусы</option>
+                <option value="Успешно" {% if selected_status == 'Успешно' %}selected{% endif %}>Успешно</option>
+                <option value="Не успешно" {% if selected_status == 'Не успешно' %}
+                selected{% endif %}>Не успешно</option>
+            </select>
+        </div>
+        <div style="flex: 1 1 180px;">
+            <select name="sort" class="mb-0">
+                <option value="-attempt_time" {% if selected_sort == '-attempt_time' %}
+                selected{% endif %}>Сначала новые</option>
+                <option value="attempt_time" {% if selected_sort == 'attempt_time' %}
+                selected{% endif %}>Сначала старые</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm">Применить</button>
+            <a href="{% url 'mailings:attempt_list' %}" class="btn btn-outline-secondary btn-sm">Сброс</a>
+        </div>
+    </div>
+</form>
+
+<!-- Таблица попыток без сжатия колонок -->
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 180px;">Рассылка</th>
+                <th style="width: 95px;">Дата</th>
+                <th style="width: 110px;">Статус</th>
+                <th>Ответ сервера</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>
+                    <a href="{% url 'mailings:mailing_detail' attempt.mailing.pk %}"
+                       title="#{{ attempt.mailing.pk }} — {{ attempt.mailing.message.subject }}"
+                       style="display: inline-block; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--navy); font-weight: 600;">
+                        #{{ attempt.mailing.pk }} — {{ attempt.mailing.message.subject }}
+                    </a>
+                </td>
+                <td class="small" style="line-height: 1.25; white-space: nowrap;">
+                    <div><strong>{{ attempt.attempt_time|date:"d.m.y" }}</strong></div>
+                    <div class="text-muted">{{ attempt.attempt_time|date:"H:i:s" }}</div>
+                </td>
+                <td class="nowrap">
+                    {% if attempt.status == 'Успешно' %}
+                    <span class="badge bg-success">{{ attempt.status }}</span>
+                    {% else %}
+                    <span class="badge bg-danger">{{ attempt.status }}</span>
+                    {% endif %}
+                </td>
+                <td class="small text-muted" style="min-width: 260px; word-break: break-word;">
+                    {{ attempt.server_response }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted"
+                    style="padding: 24px;">Попыток отправки по выбранным фильтрам нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

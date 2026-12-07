@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ mailing.pk }} — Депеша{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <a href="{% url 'mailings:mailing_list' %}" class="btn btn-outline-secondary btn-sm">← К списку рассылок</a>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% if mailing.owner == user or user.is_superuser %}
+        <form method="post" action="{% url 'mailings:mailing_send' mailing.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">▶ Запустить сейчас</button>
+        </form>
+        <a href="{% url 'mailings:mailing_update' mailing.pk %}" class="btn btn-outline-dark btn-sm">Редактировать</a>
+        <a href="{% url 'mailings:mailing_delete' mailing.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+        {% endif %}
+
+        {% if perms.mailings.can_disable_mailing or user.is_superuser %}
+        <form method="post" action="{% url 'mailings:mailing_toggle_active' mailing.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm {% if mailing.is_active %}btn-outline-warning text-dark{% else %}
+            btn-outline-success{% endif %}">
+                {% if mailing.is_active %}Отключить рассылку{% else %}Включить рассылку{% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Рассылка #{{ mailing.pk }}</h3>
+        <div>
+            {% if not mailing.is_active %}<span class="badge bg-danger me-1">Отключена</span>{% endif %}
+            <span class="badge bg-dark">{{ mailing.status }}</span>
+        </div>
+    </div>
+    <p class="mb-1"><strong>Начало:</strong> {{ mailing.start_time|date:"d.m.Y H:i" }}</p>
+    <p class="mb-3"><strong>Окончание:</strong> {{ mailing.end_time|date:"d.m.Y H:i" }}</p>
+
+    <div class="p-3 bg-light rounded-3 mb-3">
+        <div class="fw-bold mb-1">Тема: {{ mailing.message.subject }}</div>
+        <div class="text-muted">{{ mailing.message.body|linebreaks }}</div>
+    </div>
+
+    <h6 class="fw-bold">Получатели ({{ mailing.recipients.count }}):</h6>
+    <ul class="list-group list-group-flush">
+        {% for recipient in mailing.recipients.all %}
+        <li class="list-group-item px-0">{{ recipient.full_name }} — <span class="text-muted">{{ recipient.email }}
+        </span></li>
+        {% endfor %}
+    </ul>
+</div>
+
+<h4 class="fw-bold mb-3">История попыток отправки</h4>
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Дата и время</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in mailing.attempts.all %}
+            <tr>
+                <td class="small">{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                <td>
+                    {% if attempt.status == 'Успешно' %}
+                    <span class="badge bg-success">{{ attempt.status }}</span>
+                    {% else %}
+                    <span class="badge bg-danger">{{ attempt.status }}</span>
+                    {% endif %}
+                </td>
+                <td class="small text-muted">{{ attempt.server_response }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Попыток отправки ещё не было.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
