@@ -21,11 +21,11 @@ class StyleFormMixin:
 class UserRegisterForm(StyleFormMixin, UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['email'].widget.attrs['autocomplete'] = 'email'
-        self.fields['first_name'].widget.attrs['autocomplete'] = 'given-name'
-        self.fields['last_name'].widget.attrs['autocomplete'] = 'family-name'
-        self.fields['phone'].widget.attrs['autocomplete'] = 'tel'
-        self.fields['country'].widget.attrs['autocomplete'] = 'country-name'
+        self.fields['email'].widget.attrs['autocomplete'] = 'username'
+        self.fields['first_name'].widget.attrs['autocomplete'] = 'off'
+        self.fields['last_name'].widget.attrs['autocomplete'] = 'off'
+        self.fields['phone'].widget.attrs['autocomplete'] = 'off'
+        self.fields['country'].widget.attrs['autocomplete'] = 'off'
 
     class Meta:
         model = CustomUser
@@ -37,7 +37,7 @@ class UserLoginForm(StyleFormMixin, AuthenticationForm):
         super().__init__(*args, **kwargs)
         self.fields['username'].widget.attrs.update({
             'type': 'email',
-            'autocomplete': 'email',
+            'autocomplete': 'username',
         })
 
 
