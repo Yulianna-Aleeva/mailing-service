@@ -71,18 +71,50 @@ class MailingAttemptListView(OwnerQuerysetMixin, ListView):
     template_name = 'mailings/attempt_list.html'
     context_object_name = 'attempts'
 
-    def get_queryset(self):
+    def get_base_queryset(self):
         qs = MailingAttempt.objects.select_related('mailing', 'mailing__message').order_by('-attempt_time')
         user = self.request.user
         if user.is_superuser or user.has_perm('mailings.can_view_all_mailings'):
             return qs
         return qs.filter(mailing__owner=user)
 
+    def get_queryset(self):
+        qs = self.get_base_queryset()
+
+        mailing_id = self.request.GET.get('mailing', '')
+        if mailing_id.isdigit():
+            qs = qs.filter(mailing_id=int(mailing_id))
+
+        status = self.request.GET.get('status', '')
+        if status:
+            qs = qs.filter(status=status)
+
+        sort = self.request.GET.get('sort', '-attempt_time')
+        if sort == 'attempt_time':
+            qs = qs.order_by('attempt_time')
+        return qs
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        qs = self.get_queryset()
-        context['success_count'] = qs.filter(status=MailingAttempt.SUCCESS).count()
-        context['failed_count'] = qs.filter(status=MailingAttempt.FAILED).count()
+        filtered_qs = self.get_queryset()
+        success_count = filtered_qs.filter(status=MailingAttempt.SUCCESS).count()
+        failed_count = filtered_qs.filter(status=MailingAttempt.FAILED).count()
+        total_count = success_count + failed_count
+
+        context['success_count'] = success_count
+        context['failed_count'] = failed_count
+        context['total_count'] = total_count
+        context['success_percent'] = round((success_count / total_count) * 100) if total_count else 0
+        context['failed_percent'] = round((failed_count / total_count) * 100) if total_count else 0
+
+        user = self.request.user
+        mailings_qs = Mailing.objects.select_related('message').all()
+        if not (user.is_superuser or user.has_perm('mailings.can_view_all_mailings')):
+            mailings_qs = mailings_qs.filter(owner=user)
+        context['user_mailings'] = mailings_qs
+        context['selected_mailing'] = self.request.GET.get('mailing', '')
+        context['selected_status'] = self.request.GET.get('status', '')
+        context['selected_sort'] = self.request.GET.get('sort', '-attempt_time')
         return context
 
 

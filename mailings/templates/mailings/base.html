@@ -33,12 +33,12 @@
                        href="{% url 'mailings:client_list' %}">Получатели</a>
                 </li>
                 <li>
-                    <a class="nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}"
-                       href="{% url 'mailings:message_list' %}">Сообщения</a>
-                </li>
-                <li>
                     <a class="nav-link {% if 'attempt' in request.resolver_match.url_name %}active{% endif %}"
                        href="{% url 'mailings:attempt_list' %}">Статистика</a>
+                </li>
+                <li>
+                    <a class="nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}"
+                       href="{% url 'mailings:message_list' %}">Сообщения</a>
                 </li>
                 {% if perms.users.can_view_all_users or user.is_superuser %}
                 <li>
